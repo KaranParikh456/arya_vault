@@ -1,0 +1,28 @@
+CREATE TABLE profiles (
+  id uuid PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
+  name TEXT NOT NULL
+);
+
+CREATE TABLE parts (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  subsystem TEXT NOT NULL CHECK (subsystem IN ('Container', 'Payload', 'Miscellaneous')),
+  material TEXT NOT NULL DEFAULT 'PETG',
+  mass_g NUMERIC NOT NULL DEFAULT 0 CHECK (mass_g >= 0),
+  stage TEXT NOT NULL DEFAULT 'Draft' CHECK (stage IN ('Draft', 'In review', 'Approved', 'Manufactured')),
+  locked_by uuid REFERENCES profiles (id) ON DELETE SET NULL,
+  locked_at TIMESTAMPTZ 
+);
+
+CREATE TABLE part_versions (
+  part_id uuid REFERENCES parts.id ON DELETE CASCADE,
+  version INTEGER NOT NULL CHECK (version >= 1),
+  PRIMARY KEY (part_id, version),
+  note TEXT NOT NULL,
+  native_name TEXT,
+  step_name TEXT,
+  size_bytes BIGINT,
+  author uuid REFERENCES profiles (id) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
