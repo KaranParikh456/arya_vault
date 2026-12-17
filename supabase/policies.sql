@@ -35,3 +35,7 @@ ON part_versions
 FOR SELECT
 TO AUTHENTICATED 
 USING (TRUE);
+
+GRANT SELECT, INSERT, UPDATE ON parts TO authenticated;
+GRANT SELECT, INSERT ON part_versions TO authenticated;
+GRANT SELECT, UPDATE ON profiles TO authenticated;
