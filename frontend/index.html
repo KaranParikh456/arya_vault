@@ -5,103 +5,134 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Arya's Vault</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #08080a; --panel: #101012; --panel2: #171719; --line: #28282c;
-      --text: #cfc9c1; --muted: #7b766f; --red: #c0221f; --redhi: #e0302b;
-      --ember: #c27a2c; --green: #6a9475; --steel: #8499b0;
+      --bg: #04060d; --panel: rgba(12,17,32,.78); --panel2: rgba(22,30,56,.7); --line: rgba(120,150,255,.16);
+      --text: #dfe6ff; --muted: #8190b5; --cyan: #4cc9f0; --violet: #7b5cff;
+      --ember: #ff8a4c; --green: #4ade9f; --red: #ff5d73;
     }
     * { box-sizing: border-box; }
-    ::selection { background: var(--red); color: #fff; }
-    body { margin: 0; color: var(--text); font-family: Inter, sans-serif; font-size: 15px; min-height: 100vh;
-           background: radial-gradient(ellipse at 50% -10%, #2a0e0e 0%, var(--bg) 55%) fixed, var(--bg); }
-    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .07;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+    ::selection { background: var(--violet); color: #fff; }
+    body { margin: 0; min-height: 100vh; color: var(--text); font-family: Inter, sans-serif; font-size: 15px;
+           background: radial-gradient(ellipse 80% 50% at 80% -10%, rgba(123,92,255,.30), transparent 60%),
+                       radial-gradient(ellipse 60% 40% at 0% 100%, rgba(76,201,240,.16), transparent 60%), var(--bg);
+           background-attachment: fixed; }
+    body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    body::before { opacity: .6; background-size: 260px 260px;
+      background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 120px, rgba(255,255,255,.8), transparent),
+        radial-gradient(1.5px 1.5px at 160px 60px, #bcd3ff, transparent), radial-gradient(1px 1px at 230px 200px, #fff, transparent),
+        radial-gradient(1px 1px at 60px 210px, rgba(255,255,255,.7), transparent); }
+    body::after { opacity: .5; background-size: 410px 410px;
+      background-image: radial-gradient(1.5px 1.5px at 40px 90px, #fff, transparent), radial-gradient(1px 1px at 200px 40px, #9fe3ff, transparent),
+        radial-gradient(1px 1px at 330px 260px, #fff, transparent), radial-gradient(2px 2px at 120px 330px, #c9b8ff, transparent); }
+    @media (prefers-reduced-motion: no-preference) { body::after { animation: twinkle 6s ease-in-out infinite alternate; } }
+    @keyframes twinkle { from { opacity: .2; } to { opacity: .7; } }
     .top, main { position: relative; z-index: 1; }
-    h1, h2, .name, .stat .n, .timeline .v { font-family: Oswald, Impact, sans-serif; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-    .top { background: rgba(0,0,0,.85); display: flex; justify-content: space-between; align-items: center;
-           padding: 14px 28px; border-bottom: 1px solid var(--red); box-shadow: 0 0 22px rgba(192,34,31,.45); }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .mark { width: 50px; height: 34px; border: 2px solid var(--red); border-radius: 50%; color: var(--redhi);
-            display: grid; place-items: center; font-family: Oswald, sans-serif; font-weight: 600; font-size: 13px;
-            letter-spacing: .06em; box-shadow: 0 0 14px rgba(192,34,31,.55), inset 0 0 10px rgba(192,34,31,.35); }
-    .name { font-size: 21px; color: #ece7df; }
-    .sub { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+    h1, h2, .name, .stat .n, .timeline .v { font-family: Orbitron, sans-serif; font-weight: 500; letter-spacing: .08em; }
+    .top { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px;
+           background: rgba(5,8,18,.7); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 24px; }
+    .mark { width: 36px; height: 36px; border-radius: 50%; position: relative; margin-left: 10px;
+            background: radial-gradient(circle at 30% 30%, #9cbcff, #3a2a8f 72%); box-shadow: 0 0 18px rgba(123,92,255,.6); }
+    .mark::after { content: ""; position: absolute; inset: 8px -12px; border: 1.5px solid rgba(76,201,240,.85);
+                   border-radius: 50%; transform: rotate(-22deg); }
+    .name { font-size: 19px; color: #fff; text-transform: uppercase; }
+    .sub { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--cyan); }
     #userbar { display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--muted); }
-    main { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
-    .card { background: rgba(16,16,18,.92); border: 1px solid var(--line); border-radius: 3px; margin-bottom: 22px; }
-    .card-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); }
-    .card-head h2 { margin: 0; font-size: 18px; color: #ece7df; }
+    main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+    .hero { margin-bottom: 22px; }
+    .hero h1 { margin: 0 0 6px; font-size: 26px; color: #fff; text-transform: uppercase; }
+    .hero p { margin: 0; color: var(--muted); }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 22px; backdrop-filter: blur(6px); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); gap: 12px; }
+    .card-head h2 { margin: 0; font-size: 15px; color: #fff; text-transform: uppercase; }
     .scroll { overflow-x: auto; }
-    table { border-collapse: collapse; width: 100%; min-width: 640px; }
-    th { text-align: left; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
-         padding: 12px 20px; font-weight: 500; }
+    table { border-collapse: collapse; width: 100%; min-width: 660px; }
+    th { text-align: left; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); padding: 12px 20px; font-weight: 500; }
     td { padding: 14px 20px; border-top: 1px solid var(--line); vertical-align: middle; }
     tbody tr:hover { background: var(--panel2); }
-    td.id { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--redhi); }
+    td.id { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--cyan); }
     td.actions { text-align: right; white-space: nowrap; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 22px; }
-    .stat { background: rgba(16,16,18,.92); border: 1px solid var(--line); border-top: 2px solid var(--red); border-radius: 3px; padding: 14px 18px; }
-    .stat .n { font-size: 34px; color: #ece7df; line-height: 1.2; }
-    .stat .l { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; position: relative; overflow: hidden; }
+    .stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(var(--cyan), var(--violet)); }
+    .stat .n { font-size: 30px; color: #fff; line-height: 1.2; }
+    .stat .l { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
     .pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500; border: 1px solid currentColor; }
     .draft { color: var(--muted); } .in-review { color: var(--ember); }
-    .approved { color: var(--green); } .manufactured { color: var(--steel); background: rgba(132,153,176,.1); }
-    .free { color: var(--green); } .held { color: var(--redhi); }
-    .mine { color: #fff; background: var(--red); border-color: var(--red); }
+    .approved { color: var(--green); } .manufactured { color: var(--cyan); background: rgba(76,201,240,.1); }
+    .free { color: var(--green); } .held { color: var(--ember); }
+    .mine { color: #04121a; background: var(--cyan); border-color: var(--cyan); }
     .since { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
-    button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 2px; cursor: pointer;
-             border: 1px solid var(--red); background: var(--red); color: #fff; margin-left: 6px; letter-spacing: .03em; }
-    button:hover { background: var(--redhi); border-color: var(--redhi); }
-    button.brass { background: transparent; color: var(--redhi); }
-    button.brass:hover { background: rgba(192,34,31,.18); }
+    button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 6px; cursor: pointer;
+             border: 1px solid var(--cyan); background: var(--cyan); color: #04121a; margin-left: 6px; transition: box-shadow .15s, opacity .15s; }
+    button:hover:not(:disabled) { box-shadow: 0 0 14px rgba(76,201,240,.55); }
+    button:disabled { opacity: .5; cursor: wait; }
+    button.alt { background: transparent; color: var(--violet); border-color: var(--violet); }
+    button.alt:hover:not(:disabled) { box-shadow: 0 0 14px rgba(123,92,255,.6); color: #b9a8ff; }
     button.ghost { background: transparent; color: var(--text); border-color: var(--line); font-weight: 500; }
-    button.ghost:hover { border-color: var(--muted); background: transparent; }
-    .login { max-width: 400px; margin: 60px auto; padding: 32px; border-top: 2px solid var(--red); }
-    .login h1 { margin: 0 0 4px; font-size: 28px; color: #ece7df; }
+    button.ghost:hover:not(:disabled) { border-color: var(--muted); box-shadow: none; }
+    .login { max-width: 400px; margin: 60px auto; padding: 32px; }
+    .login h1 { margin: 0 0 4px; font-size: 24px; color: #fff; text-transform: uppercase; }
     .login p { color: var(--muted); margin: 0 0 20px; }
-    input { width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 2px;
-            font: inherit; background: #050506; color: var(--text); }
-    input:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 2px rgba(192,34,31,.3); }
+    input { width: 100%; padding: 11px 12px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 6px;
+            font: inherit; background: rgba(2,4,10,.7); color: var(--text); }
+    input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(76,201,240,.25); }
     .login button { width: 100%; margin: 4px 0 0; padding: 11px; }
-    #msg { color: var(--redhi); font-size: 13px; min-height: 18px; margin: 10px 0 0; }
+    #msg { color: var(--red); font-size: 13px; min-height: 18px; margin: 10px 0 0; }
     .timeline { list-style: none; margin: 0; padding: 18px 24px 22px 32px; }
     .timeline li { position: relative; padding: 0 0 18px 22px; border-left: 2px solid var(--line); }
-    .timeline li::before { content: ""; position: absolute; left: -7px; top: 3px; width: 12px; height: 12px;
-                           border-radius: 50%; background: var(--red); border: 2px solid var(--panel); box-shadow: 0 0 8px rgba(192,34,31,.7); }
-    .timeline .v { font-size: 17px; color: #ece7df; }
+    .timeline li::before { content: ""; position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%;
+                           background: var(--violet); border: 2px solid #0b1020; box-shadow: 0 0 10px rgba(123,92,255,.8); }
+    .timeline .v { font-size: 15px; color: #fff; }
     .timeline .meta { font-size: 12px; color: var(--muted); }
-    .empty { padding: 22px 20px; color: var(--muted); }
+    .empty, .state { padding: 22px 20px; color: var(--muted); }
+    .state .err { color: var(--red); }
+    .toasts { position: fixed; right: 16px; bottom: 16px; z-index: 10; display: flex; flex-direction: column; gap: 10px; max-width: min(380px, calc(100vw - 32px)); }
+    .toast { background: #0d1326; border: 1px solid var(--line); border-left: 4px solid var(--cyan); border-radius: 8px;
+             padding: 12px 14px; font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.5); cursor: pointer; }
+    .toast.success { border-left-color: var(--green); }
+    .toast.warn { border-left-color: var(--ember); }
+    .toast.error { border-left-color: var(--red); }
+    .toast b { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 3px; color: var(--muted); }
+    footer { position: relative; z-index: 1; text-align: center; color: var(--muted); font-size: 12px; padding: 0 0 30px; letter-spacing: .1em; }
   </style>
 </head>
 <body>
   <header class="top">
     <div class="brand">
-      <div class="mark">AV</div>
+      <div class="mark"></div>
       <div><div class="name">Arya's Vault</div><div class="sub">DJS Arya &middot; Team 1038</div></div>
     </div>
     <div id="userbar" hidden>
       <span id="me"></span>
-      <button id="logoutBtn" class="ghost light">Log out</button>
+      <button id="logoutBtn" class="ghost">Log out</button>
     </div>
   </header>
 
   <main>
     <section id="login" class="card login">
-      <h1>Sign in</h1>
+      <h1>Mission login</h1>
       <p>Team members only.</p>
-      <input id="email" type="email" placeholder="Email">
-      <input id="password" type="password" placeholder="Password">
+      <input id="email" type="email" placeholder="Email" autocomplete="username">
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password">
       <button id="loginBtn">Log in</button>
-      <p id="msg"></p>
+      <p id="msg" role="alert"></p>
     </section>
 
     <section id="app" hidden>
+      <div class="hero">
+        <h1>Mission control</h1>
+        <p>Every part of the CanSat, with one person holding it at a time.</p>
+      </div>
       <div class="stats" id="stats"></div>
 
       <div class="card">
-        <div class="card-head"><h2>Parts register</h2></div>
+        <div class="card-head">
+          <h2>Parts register</h2>
+          <button id="refreshBtn" class="ghost">Refresh</button>
+        </div>
         <div class="scroll">
           <table>
             <thead><tr><th>ID</th><th>Name</th><th>Stage</th><th>Lock</th><th></th></tr></thead>
@@ -119,13 +150,15 @@
       </div>
     </section>
   </main>
+  <footer>ARYA'S VAULT</footer>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const db = supabase.createClient("https://etqfkvclnernyyveaadk.supabase.co", "sb_publishable_diPSdq4EZBJT1ynnkqrGPw_Bt_2XTG_");
+    const SUPABASE_URL = "https://etqfkvclnernyyveaadk.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_diPSdq4EZBJT1ynnkqrGPw_Bt_2XTG_";
     const $ = (id) => document.getElementById(id);
-    let myId = null;
-    let names = {};
+    let db = null, myId = null, names = {}, refreshTimer = null, openHistoryId = null;
 
     function el(tag, cls, text) {
       const e = document.createElement(tag);
@@ -134,23 +167,54 @@
       return e;
     }
 
+    function toast(text, type) {
+      const t = el("div", "toast " + (type || "info"));
+      const label = { success: "Done", warn: "Heads up", error: "Error" }[type] || "Info";
+      t.appendChild(el("b", "", label));
+      t.appendChild(document.createTextNode(text));
+      t.onclick = () => t.remove();
+      $("toasts").appendChild(t);
+      setTimeout(() => t.remove(), type === "error" || type === "warn" ? 8000 : 4500);
+    }
+
+    function friendly(err) {
+      const m = (err && err.message) ? err.message : String(err);
+      if (/failed to fetch|networkerror|load failed|network request failed/i.test(m)) return "Can't reach the server. Check your internet connection and try again.";
+      if (/jwt|refresh token|not authenticated|session/i.test(m)) return "Your session expired. Please log in again.";
+      if (/permission denied|row-level security/i.test(m)) return "You don't have permission to do that.";
+      if (/invalid login credentials/i.test(m)) return "Wrong email or password.";
+      if (/email not confirmed/i.test(m)) return "Your email isn't confirmed yet. Ask a team admin to confirm your account.";
+      if (/rate limit|too many/i.test(m)) return "Too many attempts. Wait a minute and try again.";
+      return m;
+    }
+
+    function isSessionError(err) {
+      return err && /jwt|refresh token|not authenticated/i.test(err.message || "");
+    }
+
+    function toLogin() {
+      clearInterval(refreshTimer);
+      myId = null; openHistoryId = null;
+      $("app").hidden = true; $("userbar").hidden = true; $("historyCard").hidden = true;
+      $("login").hidden = false;
+    }
+
     async function showApp() {
-      const { data: { user } } = await db.auth.getUser();
+      let user = null;
+      try { ({ data: { user } } = await db.auth.getUser()); } catch (e) { /* handled below */ }
+      if (!user) { toLogin(); return; }
       myId = user.id;
-      $("login").hidden = true;
-      $("app").hidden = false;
-      $("userbar").hidden = false;
-      const { data: profs } = await db.from("profiles").select("id, name");
-      names = {};
-      for (const p of profs || []) names[p.id] = p.name;
-      $("me").textContent = names[myId] || user.email;
-      loadParts();
+      $("login").hidden = true; $("app").hidden = false; $("userbar").hidden = false;
+      $("me").textContent = user.email;
+      await loadParts();
+      clearInterval(refreshTimer);
+      refreshTimer = setInterval(loadParts, 30000);
     }
 
     function renderStats(parts) {
       const held = parts.filter((p) => p.locked_by).length;
       const mine = parts.filter((p) => p.locked_by === myId).length;
-      const tiles = [["Parts", parts.length], ["Checked out", held], ["Free", parts.length - held], ["Held by you", mine]];
+      const tiles = [["Parts", parts.length], ["Checked out", held], ["Available", parts.length - held], ["Held by you", mine]];
       const box = $("stats");
       box.textContent = "";
       for (const [label, n] of tiles) {
@@ -161,92 +225,161 @@
       }
     }
 
-    async function loadParts() {
-      const { data, error } = await db.from("parts").select("*").order("id");
-      const body = $("parts");
+    function stateRow(body, text, isError) {
       body.textContent = "";
-      if (error) { body.appendChild(el("tr", "", error.message)); return; }
-      renderStats(data);
-      if (data.length === 0) {
-        const tr = el("tr"); const td = el("td", "empty", "No parts yet."); td.colSpan = 5;
-        tr.appendChild(td); body.appendChild(tr); return;
+      const tr = el("tr"); const td = el("td", "state"); td.colSpan = 5;
+      td.appendChild(el("span", isError ? "err" : "", text));
+      if (isError) {
+        const b = el("button", "ghost", "Try again"); b.onclick = loadParts; td.appendChild(b);
       }
-      for (const p of data) {
-        const tr = el("tr");
-        tr.appendChild(el("td", "id", p.id));
-        tr.appendChild(el("td", "", p.name));
+      tr.appendChild(td); body.appendChild(tr);
+    }
 
-        const stageTd = el("td");
-        stageTd.appendChild(el("span", "pill " + p.stage.toLowerCase().replace(" ", "-"), p.stage));
-        tr.appendChild(stageTd);
+    function addButton(td, label, cls, onclick) {
+      const b = el("button", cls, label);
+      b.onclick = () => onclick(b);
+      td.appendChild(b);
+    }
 
-        const lockTd = el("td");
-        if (!p.locked_by) {
-          lockTd.appendChild(el("span", "pill free", "Free"));
-        } else {
-          const who = p.locked_by === myId ? "You" : (names[p.locked_by] || "Someone");
-          lockTd.appendChild(el("span", "pill " + (p.locked_by === myId ? "mine" : "held"), "Held by " + who));
-          lockTd.appendChild(el("span", "since", "since " + new Date(p.locked_at).toLocaleString()));
-        }
-        tr.appendChild(lockTd);
+    async function loadParts() {
+      const body = $("parts");
+      if (!body.firstChild) stateRow(body, "Loading parts...", false);
+      try {
+        const { data: profs } = await db.from("profiles").select("id, name");
+        names = {};
+        for (const p of profs || []) names[p.id] = p.name;
+        if (myId && names[myId]) $("me").textContent = names[myId];
 
-        const actions = el("td", "actions");
-        if (!p.locked_by) {
-          const b = el("button", "", "Check out"); b.onclick = () => lockAction("checkout_part", p.id); actions.appendChild(b);
+        const { data, error } = await db.from("parts").select("*").order("id");
+        if (error) {
+          if (isSessionError(error)) { toast(friendly(error), "error"); toLogin(); return; }
+          stateRow(body, friendly(error), true); return;
         }
-        if (p.locked_by === myId) {
-          const b = el("button", "brass", "Check in"); b.onclick = () => lockAction("checkin_part", p.id); actions.appendChild(b);
+        renderStats(data);
+        body.textContent = "";
+        if (data.length === 0) { stateRow(body, "No parts yet. Add one in the database to get started.", false); return; }
+        for (const p of data) {
+          const tr = el("tr");
+          tr.appendChild(el("td", "id", p.id));
+          tr.appendChild(el("td", "", p.name));
+          const stageTd = el("td");
+          stageTd.appendChild(el("span", "pill " + p.stage.toLowerCase().replace(" ", "-"), p.stage));
+          tr.appendChild(stageTd);
+
+          const lockTd = el("td");
+          if (!p.locked_by) {
+            lockTd.appendChild(el("span", "pill free", "Available"));
+          } else {
+            const mine = p.locked_by === myId;
+            lockTd.appendChild(el("span", "pill " + (mine ? "mine" : "held"), "Held by " + (mine ? "you" : (names[p.locked_by] || "a member"))));
+            lockTd.appendChild(el("span", "since", "since " + new Date(p.locked_at).toLocaleString()));
+          }
+          tr.appendChild(lockTd);
+
+          const actions = el("td", "actions");
+          if (!p.locked_by) addButton(actions, "Check out", "", (b) => lockAction("checkout_part", p.id, b));
+          if (p.locked_by === myId) addButton(actions, "Check in", "alt", (b) => lockAction("checkin_part", p.id, b));
+          addButton(actions, "History", "ghost", () => showHistory(p.id));
+          tr.appendChild(actions);
+          body.appendChild(tr);
         }
-        const h = el("button", "ghost", "History"); h.onclick = () => showHistory(p.id); actions.appendChild(h);
-        tr.appendChild(actions);
-        body.appendChild(tr);
+      } catch (e) {
+        stateRow(body, friendly(e), true);
       }
     }
 
-    async function lockAction(fn, id) {
-      const { data, error } = await db.rpc(fn, { p_id: id });
-      if (error) alert(error.message);
-      else if (data === false) alert("Not allowed: someone else holds it, or you don't hold it.");
+    async function explainFailure(fn, id) {
+      const { data: p, error } = await db.from("parts").select("locked_by, locked_at").eq("id", id).maybeSingle();
+      if (error) return friendly(error);
+      if (!p) return "Part " + id + " no longer exists.";
+      const who = names[p.locked_by] || "another member";
+      const since = p.locked_at ? " since " + new Date(p.locked_at).toLocaleString() : "";
+      if (fn === "checkout_part") {
+        if (p.locked_by === myId) return "You already hold " + id + ".";
+        if (p.locked_by) return id + " is checked out by " + who + since + ". Ask them to check it in first.";
+        return id + " was just released. Try again.";
+      }
+      if (!p.locked_by) return id + " isn't checked out, so there is nothing to check in.";
+      return "Only " + who + " can check in " + id + ", because they hold it.";
+    }
+
+    async function lockAction(fn, id, btn) {
+      btn.disabled = true;
+      try {
+        const { data, error } = await db.rpc(fn, { p_id: id });
+        if (error) {
+          toast(friendly(error), "error");
+          if (isSessionError(error)) toLogin();
+        } else if (data === false) {
+          toast(await explainFailure(fn, id), "warn");
+        } else if (fn === "checkout_part") {
+          toast("You checked out " + id + ". It's yours until you check it in.", "success");
+        } else {
+          toast("You checked in " + id + ". Others can now check it out.", "success");
+        }
+      } catch (e) {
+        toast(friendly(e), "error");
+      }
       loadParts();
     }
 
     async function showHistory(id) {
-      const { data, error } = await db.from("part_versions")
-        .select("*").eq("part_id", id).order("version", { ascending: false });
+      openHistoryId = id;
       $("historyCard").hidden = false;
       $("historyTitle").textContent = "History of " + id;
       const ol = $("history");
       ol.textContent = "";
-      if (error) { ol.appendChild(el("li", "", error.message)); return; }
-      if (data.length === 0) { ol.appendChild(el("li", "", "No versions yet.")); return; }
-      for (const v of data) {
-        const li = el("li");
-        li.appendChild(el("div", "v", "v" + v.version));
-        li.appendChild(el("div", "", v.note));
-        li.appendChild(el("div", "meta", (names[v.author] || "Someone") + " \u00b7 " + new Date(v.created_at).toLocaleString()));
-        ol.appendChild(li);
+      ol.appendChild(el("li", "", "Loading..."));
+      try {
+        const { data, error } = await db.from("part_versions").select("*").eq("part_id", id).order("version", { ascending: false });
+        if (openHistoryId !== id) return;
+        ol.textContent = "";
+        if (error) { ol.appendChild(el("li", "", friendly(error))); return; }
+        if (data.length === 0) { ol.appendChild(el("li", "", "No versions yet.")); return; }
+        for (const v of data) {
+          const li = el("li");
+          li.appendChild(el("div", "v", "v" + v.version));
+          li.appendChild(el("div", "", v.note));
+          li.appendChild(el("div", "meta", (names[v.author] || "A member") + " \u00b7 " + new Date(v.created_at).toLocaleString()));
+          ol.appendChild(li);
+        }
+      } catch (e) {
+        ol.textContent = "";
+        ol.appendChild(el("li", "", friendly(e)));
       }
     }
 
     async function doLogin() {
+      const email = $("email").value.trim(), password = $("password").value;
       $("msg").textContent = "";
-      const { error } = await db.auth.signInWithPassword({ email: $("email").value, password: $("password").value });
-      if (error) { $("msg").textContent = error.message; return; }
-      showApp();
+      if (!email || !password) { $("msg").textContent = "Enter your email and password."; return; }
+      $("loginBtn").disabled = true; $("loginBtn").textContent = "Signing in...";
+      try {
+        const { error } = await db.auth.signInWithPassword({ email, password });
+        if (error) { $("msg").textContent = friendly(error); return; }
+        $("password").value = "";
+        await showApp();
+      } catch (e) {
+        $("msg").textContent = friendly(e);
+      } finally {
+        $("loginBtn").disabled = false; $("loginBtn").textContent = "Log in";
+      }
     }
-    $("loginBtn").onclick = doLogin;
-    $("password").onkeydown = (e) => { if (e.key === "Enter") doLogin(); };
-    $("closeHistory").onclick = () => { $("historyCard").hidden = true; };
 
-    $("logoutBtn").onclick = async () => {
-      await db.auth.signOut();
-      $("app").hidden = true;
-      $("userbar").hidden = true;
-      $("historyCard").hidden = true;
-      $("login").hidden = false;
-    };
-
-    db.auth.getSession().then(({ data }) => { if (data.session) showApp(); });
+    if (!window.supabase) {
+      $("msg").textContent = "Couldn't load the app libraries. Check your internet connection and reload the page.";
+      $("loginBtn").disabled = true;
+    } else {
+      db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      $("loginBtn").onclick = doLogin;
+      $("password").onkeydown = (e) => { if (e.key === "Enter") doLogin(); };
+      $("closeHistory").onclick = () => { openHistoryId = null; $("historyCard").hidden = true; };
+      $("refreshBtn").onclick = loadParts;
+      $("logoutBtn").onclick = () => db.auth.signOut();
+      db.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") toLogin(); });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && myId) loadParts(); });
+      db.auth.getSession().then(({ data }) => { if (data.session) showApp(); });
+    }
   </script>
 </body>
 </html>
