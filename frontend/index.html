@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arya's Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08080a; --panel: #101012; --panel2: #171719; --line: #28282c;
+      --text: #cfc9c1; --muted: #7b766f; --red: #c0221f; --redhi: #e0302b;
+      --ember: #c27a2c; --green: #6a9475; --steel: #8499b0;
+    }
+    * { box-sizing: border-box; }
+    ::selection { background: var(--red); color: #fff; }
+    body { margin: 0; color: var(--text); font-family: Inter, sans-serif; font-size: 15px; min-height: 100vh;
+           background: radial-gradient(ellipse at 50% -10%, #2a0e0e 0%, var(--bg) 55%) fixed, var(--bg); }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .07;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+    .top, main { position: relative; z-index: 1; }
+    h1, h2, .name, .stat .n, .timeline .v { font-family: Oswald, Impact, sans-serif; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+    .top { background: rgba(0,0,0,.85); display: flex; justify-content: space-between; align-items: center;
+           padding: 14px 28px; border-bottom: 1px solid var(--red); box-shadow: 0 0 22px rgba(192,34,31,.45); }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .mark { width: 50px; height: 34px; border: 2px solid var(--red); border-radius: 50%; color: var(--redhi);
+            display: grid; place-items: center; font-family: Oswald, sans-serif; font-weight: 600; font-size: 13px;
+            letter-spacing: .06em; box-shadow: 0 0 14px rgba(192,34,31,.55), inset 0 0 10px rgba(192,34,31,.35); }
+    .name { font-size: 21px; color: #ece7df; }
+    .sub { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+    #userbar { display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--muted); }
+    main { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
+    .card { background: rgba(16,16,18,.92); border: 1px solid var(--line); border-radius: 3px; margin-bottom: 22px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+    .card-head h2 { margin: 0; font-size: 18px; color: #ece7df; }
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 640px; }
+    th { text-align: left; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+         padding: 12px 20px; font-weight: 500; }
+    td { padding: 14px 20px; border-top: 1px solid var(--line); vertical-align: middle; }
+    tbody tr:hover { background: var(--panel2); }
+    td.id { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--redhi); }
+    td.actions { text-align: right; white-space: nowrap; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat { background: rgba(16,16,18,.92); border: 1px solid var(--line); border-top: 2px solid var(--red); border-radius: 3px; padding: 14px 18px; }
+    .stat .n { font-size: 34px; color: #ece7df; line-height: 1.2; }
+    .stat .l { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500; border: 1px solid currentColor; }
+    .draft { color: var(--muted); } .in-review { color: var(--ember); }
+    .approved { color: var(--green); } .manufactured { color: var(--steel); background: rgba(132,153,176,.1); }
+    .free { color: var(--green); } .held { color: var(--redhi); }
+    .mine { color: #fff; background: var(--red); border-color: var(--red); }
+    .since { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+    button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 2px; cursor: pointer;
+             border: 1px solid var(--red); background: var(--red); color: #fff; margin-left: 6px; letter-spacing: .03em; }
+    button:hover { background: var(--redhi); border-color: var(--redhi); }
+    button.brass { background: transparent; color: var(--redhi); }
+    button.brass:hover { background: rgba(192,34,31,.18); }
+    button.ghost { background: transparent; color: var(--text); border-color: var(--line); font-weight: 500; }
+    button.ghost:hover { border-color: var(--muted); background: transparent; }
+    .login { max-width: 400px; margin: 60px auto; padding: 32px; border-top: 2px solid var(--red); }
+    .login h1 { margin: 0 0 4px; font-size: 28px; color: #ece7df; }
+    .login p { color: var(--muted); margin: 0 0 20px; }
+    input { width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 2px;
+            font: inherit; background: #050506; color: var(--text); }
+    input:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 2px rgba(192,34,31,.3); }
+    .login button { width: 100%; margin: 4px 0 0; padding: 11px; }
+    #msg { color: var(--redhi); font-size: 13px; min-height: 18px; margin: 10px 0 0; }
+    .timeline { list-style: none; margin: 0; padding: 18px 24px 22px 32px; }
+    .timeline li { position: relative; padding: 0 0 18px 22px; border-left: 2px solid var(--line); }
+    .timeline li::before { content: ""; position: absolute; left: -7px; top: 3px; width: 12px; height: 12px;
+                           border-radius: 50%; background: var(--red); border: 2px solid var(--panel); box-shadow: 0 0 8px rgba(192,34,31,.7); }
+    .timeline .v { font-size: 17px; color: #ece7df; }
+    .timeline .meta { font-size: 12px; color: var(--muted); }
+    .empty { padding: 22px 20px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="mark">AV</div>
+      <div><div class="name">Arya's Vault</div><div class="sub">DJS Arya &middot; Team 1038</div></div>
+    </div>
+    <div id="userbar" hidden>
+      <span id="me"></span>
+      <button id="logoutBtn" class="ghost light">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="login" class="card login">
+      <h1>Sign in</h1>
+      <p>Team members only.</p>
+      <input id="email" type="email" placeholder="Email">
+      <input id="password" type="password" placeholder="Password">
+      <button id="loginBtn">Log in</button>
+      <p id="msg"></p>
+    </section>
+
+    <section id="app" hidden>
+      <div class="stats" id="stats"></div>
+
+      <div class="card">
+        <div class="card-head"><h2>Parts register</h2></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Stage</th><th>Lock</th><th></th></tr></thead>
+            <tbody id="parts"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="historyCard" hidden>
+        <div class="card-head">
+          <h2 id="historyTitle"></h2>
+          <button id="closeHistory" class="ghost">Close</button>
+        </div>
+        <ol id="history" class="timeline"></ol>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const db = supabase.createClient("https://etqfkvclnernyyveaadk.supabase.co", "sb_publishable_diPSdq4EZBJT1ynnkqrGPw_Bt_2XTG_");
+    const $ = (id) => document.getElementById(id);
+    let myId = null;
+    let names = {};
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+
+    async function showApp() {
+      const { data: { user } } = await db.auth.getUser();
+      myId = user.id;
+      $("login").hidden = true;
+      $("app").hidden = false;
+      $("userbar").hidden = false;
+      const { data: profs } = await db.from("profiles").select("id, name");
+      names = {};
+      for (const p of profs || []) names[p.id] = p.name;
+      $("me").textContent = names[myId] || user.email;
+      loadParts();
+    }
+
+    function renderStats(parts) {
+      const held = parts.filter((p) => p.locked_by).length;
+      const mine = parts.filter((p) => p.locked_by === myId).length;
+      const tiles = [["Parts", parts.length], ["Checked out", held], ["Free", parts.length - held], ["Held by you", mine]];
+      const box = $("stats");
+      box.textContent = "";
+      for (const [label, n] of tiles) {
+        const t = el("div", "stat");
+        t.appendChild(el("div", "n", String(n)));
+        t.appendChild(el("div", "l", label));
+        box.appendChild(t);
+      }
+    }
+
+    async function loadParts() {
+      const { data, error } = await db.from("parts").select("*").order("id");
+      const body = $("parts");
+      body.textContent = "";
+      if (error) { body.appendChild(el("tr", "", error.message)); return; }
+      renderStats(data);
+      if (data.length === 0) {
+        const tr = el("tr"); const td = el("td", "empty", "No parts yet."); td.colSpan = 5;
+        tr.appendChild(td); body.appendChild(tr); return;
+      }
+      for (const p of data) {
+        const tr = el("tr");
+        tr.appendChild(el("td", "id", p.id));
+        tr.appendChild(el("td", "", p.name));
+
+        const stageTd = el("td");
+        stageTd.appendChild(el("span", "pill " + p.stage.toLowerCase().replace(" ", "-"), p.stage));
+        tr.appendChild(stageTd);
+
+        const lockTd = el("td");
+        if (!p.locked_by) {
+          lockTd.appendChild(el("span", "pill free", "Free"));
+        } else {
+          const who = p.locked_by === myId ? "You" : (names[p.locked_by] || "Someone");
+          lockTd.appendChild(el("span", "pill " + (p.locked_by === myId ? "mine" : "held"), "Held by " + who));
+          lockTd.appendChild(el("span", "since", "since " + new Date(p.locked_at).toLocaleString()));
+        }
+        tr.appendChild(lockTd);
+
+        const actions = el("td", "actions");
+        if (!p.locked_by) {
+          const b = el("button", "", "Check out"); b.onclick = () => lockAction("checkout_part", p.id); actions.appendChild(b);
+        }
+        if (p.locked_by === myId) {
+          const b = el("button", "brass", "Check in"); b.onclick = () => lockAction("checkin_part", p.id); actions.appendChild(b);
+        }
+        const h = el("button", "ghost", "History"); h.onclick = () => showHistory(p.id); actions.appendChild(h);
+        tr.appendChild(actions);
+        body.appendChild(tr);
+      }
+    }
+
+    async function lockAction(fn, id) {
+      const { data, error } = await db.rpc(fn, { p_id: id });
+      if (error) alert(error.message);
+      else if (data === false) alert("Not allowed: someone else holds it, or you don't hold it.");
+      loadParts();
+    }
+
+    async function showHistory(id) {
+      const { data, error } = await db.from("part_versions")
+        .select("*").eq("part_id", id).order("version", { ascending: false });
+      $("historyCard").hidden = false;
+      $("historyTitle").textContent = "History of " + id;
+      const ol = $("history");
+      ol.textContent = "";
+      if (error) { ol.appendChild(el("li", "", error.message)); return; }
+      if (data.length === 0) { ol.appendChild(el("li", "", "No versions yet.")); return; }
+      for (const v of data) {
+        const li = el("li");
+        li.appendChild(el("div", "v", "v" + v.version));
+        li.appendChild(el("div", "", v.note));
+        li.appendChild(el("div", "meta", (names[v.author] || "Someone") + " \u00b7 " + new Date(v.created_at).toLocaleString()));
+        ol.appendChild(li);
+      }
+    }
+
+    async function doLogin() {
+      $("msg").textContent = "";
+      const { error } = await db.auth.signInWithPassword({ email: $("email").value, password: $("password").value });
+      if (error) { $("msg").textContent = error.message; return; }
+      showApp();
+    }
+    $("loginBtn").onclick = doLogin;
+    $("password").onkeydown = (e) => { if (e.key === "Enter") doLogin(); };
+    $("closeHistory").onclick = () => { $("historyCard").hidden = true; };
+
+    $("logoutBtn").onclick = async () => {
+      await db.auth.signOut();
+      $("app").hidden = true;
+      $("userbar").hidden = true;
+      $("historyCard").hidden = true;
+      $("login").hidden = false;
+    };
+
+    db.auth.getSession().then(({ data }) => { if (data.session) showApp(); });
+  </script>
+</body>
+</html>
