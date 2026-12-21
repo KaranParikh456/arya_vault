@@ -45,3 +45,20 @@ $$;
 create trigger on_auth_user_created
 after insert on auth.users
 for each row execute function public.handle_new_user();
+
+create table stage_log (
+  id         bigint generated always as identity primary key,
+  part_id    text not null references parts (id) on delete cascade,
+  from_stage text not null,
+  to_stage   text not null,
+  changed_by uuid not null references profiles (id),
+  changed_at timestamptz not null default now()
+);
+
+alter table stage_log enable row level security;
+
+create policy "members can read stage log"
+on stage_log for select to authenticated using (true);
+
+revoke all on stage_log from authenticated;
+grant select on stage_log to authenticated;

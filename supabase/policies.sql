@@ -76,3 +76,53 @@ $$;
 
 revoke execute on function checkout_part(text), checkin_part(text) from public, anon;
 grant execute on function checkout_part(text), checkin_part(text) to authenticated;
+
+alter table stage_log enable row level security;
+
+create policy "members can read stage log"
+on stage_log for select to authenticated using (true);
+
+revoke all on stage_log from authenticated;
+grant select on stage_log to authenticated;
+
+create or replace function change_stage(p_id text, p_to text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  stages text[] := array['Draft', 'In review', 'Approved', 'Manufactured'];
+  v_from text;
+  i_from int;
+  i_to   int;
+begin
+  if auth.uid() is null then
+    raise exception 'You must be logged in';
+  end if;
+
+  select stage into v_from from public.parts where id = p_id for update;
+  if not found then
+    raise exception 'Part % does not exist', p_id;
+  end if;
+
+  i_from := array_position(stages, v_from);
+  i_to   := array_position(stages, p_to);
+
+  if i_to is null then
+    raise exception '% is not a valid stage', p_to;
+  end if;
+  if v_from = 'Manufactured' then
+    raise exception '% is manufactured and can no longer change stage', p_id;
+  end if;
+  if abs(i_to - i_from) <> 1 then
+    raise exception 'Cannot move % from % to %. Move one step at a time.', p_id, v_from, p_to;
+  end if;
+
+  update public.parts set stage = p_to where id = p_id;
+  insert into public.stage_log (part_id, from_stage, to_stage, changed_by)
+  values (p_id, v_from, p_to, auth.uid());
+
+  return p_to;
+end;
+$$;
