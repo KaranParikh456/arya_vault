@@ -54,11 +54,3 @@ create table stage_log (
   changed_by uuid not null references profiles (id),
   changed_at timestamptz not null default now()
 );
-
-alter table stage_log enable row level security;
-
-create policy "members can read stage log"
-on stage_log for select to authenticated using (true);
-
-revoke all on stage_log from authenticated;
-grant select on stage_log to authenticated;

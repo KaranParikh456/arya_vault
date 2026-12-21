@@ -40,8 +40,6 @@ on part_versions for select to authenticated using (true);
 revoke all on parts, part_versions, profiles from authenticated;
 
 grant select on parts to authenticated;
-grant insert (id, name, subsystem, material, mass_g, stage) on parts to authenticated;
-grant update (name, subsystem, material, mass_g, stage) on parts to authenticated;
 grant select, insert on part_versions to authenticated;
 grant select, update on profiles to authenticated;
 
@@ -126,3 +124,10 @@ begin
   return p_to;
 end;
 $$;
+
+revoke update, insert on parts from authenticated;
+grant insert (id, name, subsystem, material, mass_g) on parts to authenticated;
+grant update (name, subsystem, material, mass_g) on parts to authenticated;
+
+revoke execute on function change_stage(text, text) from public, anon;
+grant execute on function change_stage(text, text) to authenticated;
