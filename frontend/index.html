@@ -164,6 +164,8 @@
     const SUPABASE_KEY = "sb_publishable_diPSdq4EZBJT1ynnkqrGPw_Bt_2XTG_";
     const $ = (id) => document.getElementById(id);
     const STAGES = ["Draft", "In review", "Approved", "Manufactured"];
+    const STALE_DAYS = 7; // keep in step with interval '7 days' in break_stale_lock()
+    const isStale = (p) => p.locked_by && p.locked_at && (Date.now() - new Date(p.locked_at).getTime()) > STALE_DAYS * 86400000;
     let db = null, myId = null, names = {}, refreshTimer = null, openHistoryId = null;
 
     function el(tag, cls, text) {
@@ -289,13 +291,14 @@
           } else {
             const mine = p.locked_by === myId;
             lockTd.appendChild(el("span", "pill " + (mine ? "mine" : "held"), "Held by " + (mine ? "you" : (names[p.locked_by] || "a member"))));
-            lockTd.appendChild(el("span", "since", "since " + new Date(p.locked_at).toLocaleString()));
+            lockTd.appendChild(el("span", "since", "since " + new Date(p.locked_at).toLocaleString() + (isStale(p) ? " \u00b7 stale" : "")));
           }
           tr.appendChild(lockTd);
 
           const actions = el("td", "actions");
           if (!p.locked_by) addButton(actions, "Check out", "", (b) => lockAction("checkout_part", p.id, b));
           if (p.locked_by === myId) addButton(actions, "Check in", "alt", (b) => lockAction("checkin_part", p.id, b));
+          if (isStale(p) && p.locked_by !== myId) addButton(actions, "Break lock", "alt", (b) => breakLock(p, b));
           addButton(actions, "History", "ghost", () => showHistory(p.id));
           tr.appendChild(actions);
           body.appendChild(tr);
@@ -333,6 +336,26 @@
           toast("You checked out " + id + ". It's yours until you check it in.", "success");
         } else {
           toast("You checked in " + id + ". Others can now check it out.", "success");
+        }
+      } catch (e) {
+        toast(friendly(e), "error");
+      }
+      loadParts();
+    }
+
+    async function breakLock(p, btn) {
+      const who = names[p.locked_by] || "another member";
+      if (!confirm(who + " has held " + p.id + " since " + new Date(p.locked_at).toLocaleString() + ". Break their lock?")) return;
+      btn.disabled = true;
+      try {
+        const { data, error } = await db.rpc("break_stale_lock", { p_id: p.id });
+        if (error) {
+          toast(friendly(error), "error");
+          if (isSessionError(error)) toLogin();
+        } else if (data === false) {
+          toast("That lock isn't old enough to break, or it was just released.", "warn");
+        } else {
+          toast("Broke the lock on " + p.id + ". It's available again.", "success");
         }
       } catch (e) {
         toast(friendly(e), "error");

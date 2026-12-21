@@ -127,3 +127,27 @@ grant update (name, subsystem, material, mass_g) on parts to authenticated;
 
 revoke execute on function change_stage(text, text) from public, anon;
 grant execute on function change_stage(text, text) to authenticated;
+
+create or replace function break_stale_lock(p_id text)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'You must be logged in';
+  end if;
+
+  update public.parts
+  set locked_by = null, locked_at = null
+  where id = p_id
+    and locked_by is not null
+    and locked_at < now() - interval '7 days';
+
+  return found;
+end;
+$$;
+
+revoke execute on function break_stale_lock(text) from public, anon;
+grant execute on function break_stale_lock(text) to authenticated;
