@@ -110,9 +110,6 @@ begin
   if i_to is null then
     raise exception '% is not a valid stage', p_to;
   end if;
-  if v_from = 'Manufactured' then
-    raise exception '% is manufactured and can no longer change stage', p_id;
-  end if;
   if abs(i_to - i_from) <> 1 then
     raise exception 'Cannot move % from % to %. Move one step at a time.', p_id, v_from, p_to;
   end if;
@@ -125,7 +122,6 @@ begin
 end;
 $$;
 
-revoke update, insert on parts from authenticated;
 grant insert (id, name, subsystem, material, mass_g) on parts to authenticated;
 grant update (name, subsystem, material, mass_g) on parts to authenticated;
 

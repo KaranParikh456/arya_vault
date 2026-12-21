@@ -65,6 +65,11 @@
     .free { color: var(--green); } .held { color: var(--ember); }
     .mine { color: #04121a; background: var(--cyan); border-color: var(--cyan); }
     .since { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+    td.stage { white-space: nowrap; }
+    td.stage .pill { margin: 0 4px; }
+    button.step { padding: 1px 8px; margin: 0; font-size: 16px; line-height: 1.2; background: transparent; color: var(--muted); border-color: var(--line); }
+    button.step:hover:not(:disabled) { color: var(--cyan); border-color: var(--cyan); box-shadow: none; }
+    .timeline li.stage::before { background: var(--cyan); box-shadow: 0 0 10px rgba(76,201,240,.8); }
     button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 6px; cursor: pointer;
              border: 1px solid var(--cyan); background: var(--cyan); color: #04121a; margin-left: 6px; transition: box-shadow .15s, opacity .15s; }
     button:hover:not(:disabled) { box-shadow: 0 0 14px rgba(76,201,240,.55); }
@@ -158,6 +163,7 @@
     const SUPABASE_URL = "https://etqfkvclnernyyveaadk.supabase.co";
     const SUPABASE_KEY = "sb_publishable_diPSdq4EZBJT1ynnkqrGPw_Bt_2XTG_";
     const $ = (id) => document.getElementById(id);
+    const STAGES = ["Draft", "In review", "Approved", "Manufactured"];
     let db = null, myId = null, names = {}, refreshTimer = null, openHistoryId = null;
 
     function el(tag, cls, text) {
@@ -241,6 +247,14 @@
       td.appendChild(b);
     }
 
+    function addStep(td, label, tip, onclick) {
+      const b = el("button", "step", label);
+      b.title = tip;
+      b.setAttribute("aria-label", tip);
+      b.onclick = () => onclick(b);
+      td.appendChild(b);
+    }
+
     async function loadParts() {
       const body = $("parts");
       if (!body.firstChild) stateRow(body, "Loading parts...", false);
@@ -262,8 +276,11 @@
           const tr = el("tr");
           tr.appendChild(el("td", "id", p.id));
           tr.appendChild(el("td", "", p.name));
-          const stageTd = el("td");
+          const stageTd = el("td", "stage");
+          const si = STAGES.indexOf(p.stage);
+          if (si > 0) addStep(stageTd, "\u2039", "Move back to " + STAGES[si - 1], (b) => stageAction(p.id, STAGES[si - 1], b));
           stageTd.appendChild(el("span", "pill " + p.stage.toLowerCase().replace(" ", "-"), p.stage));
+          if (si >= 0 && si < STAGES.length - 1) addStep(stageTd, "\u203a", "Move forward to " + STAGES[si + 1], (b) => stageAction(p.id, STAGES[si + 1], b));
           tr.appendChild(stageTd);
 
           const lockTd = el("td");
@@ -323,6 +340,23 @@
       loadParts();
     }
 
+    async function stageAction(id, to, btn) {
+      btn.disabled = true;
+      try {
+        const { error } = await db.rpc("change_stage", { p_id: id, p_to: to });
+        if (error) {
+          toast(friendly(error), "error");
+          if (isSessionError(error)) toLogin();
+        } else {
+          toast(id + " moved to " + to + ".", "success");
+        }
+      } catch (e) {
+        toast(friendly(e), "error");
+      }
+      await loadParts();
+      if (openHistoryId === id) showHistory(id);
+    }
+
     async function showHistory(id) {
       openHistoryId = id;
       $("historyCard").hidden = false;
@@ -331,16 +365,29 @@
       ol.textContent = "";
       ol.appendChild(el("li", "", "Loading..."));
       try {
-        const { data, error } = await db.from("part_versions").select("*").eq("part_id", id).order("version", { ascending: false });
+        const [vr, sr] = await Promise.all([
+          db.from("part_versions").select("*").eq("part_id", id),
+          db.from("stage_log").select("*").eq("part_id", id)
+        ]);
         if (openHistoryId !== id) return;
         ol.textContent = "";
-        if (error) { ol.appendChild(el("li", "", friendly(error))); return; }
-        if (data.length === 0) { ol.appendChild(el("li", "", "No versions yet.")); return; }
-        for (const v of data) {
-          const li = el("li");
-          li.appendChild(el("div", "v", "v" + v.version));
-          li.appendChild(el("div", "", v.note));
-          li.appendChild(el("div", "meta", (names[v.author] || "A member") + " \u00b7 " + new Date(v.created_at).toLocaleString()));
+        if (vr.error || sr.error) { ol.appendChild(el("li", "", friendly(vr.error || sr.error))); return; }
+        const items = [];
+        for (const v of vr.data) items.push({ t: v.created_at, kind: "version", v });
+        for (const s of sr.data) items.push({ t: s.changed_at, kind: "stage", s });
+        items.sort((a, b) => new Date(b.t) - new Date(a.t));
+        if (items.length === 0) { ol.appendChild(el("li", "", "Nothing recorded yet.")); return; }
+        for (const it of items) {
+          const li = el("li", it.kind === "stage" ? "stage" : "");
+          if (it.kind === "version") {
+            li.appendChild(el("div", "v", "v" + it.v.version));
+            li.appendChild(el("div", "", it.v.note));
+            li.appendChild(el("div", "meta", (names[it.v.author] || "A member") + " \u00b7 " + new Date(it.t).toLocaleString()));
+          } else {
+            li.appendChild(el("div", "v", it.s.from_stage + " \u2192 " + it.s.to_stage));
+            li.appendChild(el("div", "meta", "Stage change by " + (names[it.s.changed_by] || "a member") + " \u00b7 " + new Date(it.t).toLocaleString()));
+            if (it.s.note) li.appendChild(el("div", "meta", it.s.note));
+          }
           ol.appendChild(li);
         }
       } catch (e) {
